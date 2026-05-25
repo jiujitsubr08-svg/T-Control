@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Tatame Control Pro - Gestão de Jiu-Jitsu</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-deep-black: #08080a;
+            --bg-card: #0f0f14;
+            --bg-card-hover: #14141c;
+            --bg-input: #050506;
+            --accent-red: #ff0033;
+            --accent-red-dark: #cc002a;
+            --accent-red-glow: rgba(255, 0, 51, 0.4);
+            --text-main: #ffffff;
+            --text-muted: #a0a0b0;
+            --text-dim: #6b6b7a;
+            --border-color: #1a1a24;
+            --success: #00ff88;
+            --warning: #ffaa00;
+            --danger: #ff0033;
+            --birthday-orange: #ff7700;
+            --chart-bar: #ff0033;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-deep-black);
+            color: var(--text-main);
+            line-height: 1.5;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                repeating-linear-gradient(0deg, 
+                    rgba(30, 30, 40, 0.15) 0px, 
+                    rgba(30, 30, 40, 0.15) 1px, 
+                    transparent 1px, 
+                    transparent 8px),
+                repeating-linear-gradient(90deg, 
+                    rgba(30, 30, 40, 0.15) 0px, 
+                    rgba(30, 30, 40, 0.15) 1px, 
+                    transparent 1px, 
+                    transparent 8px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(circle at 2px 2px, rgba(255, 0, 51, 0.03) 1px, transparent 1px);
+            background-size: 35px 35px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        header {
+            background: rgba(8, 8, 10, 0.98);
+            border-bottom: 2px solid var(--accent-red);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+        }
+
+        .header-container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 12px 20px;
+        }
+
+        .logo-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.3rem;
+            font-weight: 800;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent-red), var(--accent-red-dark));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 0 15px rgba(255, 0, 51, 0.4);
+        }
+
+        .logo-text {
+            color: var(--accent-red);
+            text-shadow: 0 0 6px rgba(255, 0, 51, 0.4);
+            letter-spacing: 1px;
+            font-size: 1.2rem;
+        }
+
+        .logo-pro {
+            font-size: 0.6rem;
+            background: var(--accent-red);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 20px;
+            font-weight: 700;
+            margin-left: 6px;
+        }
+
+        .dashboard-link {
+            background: rgba(255, 0, 51, 0.15);
+            border: 1px solid rgba(255, 0, 51, 0.3);
+            border-radius: 30px;
+            padding: 6px 14px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .dashboard-link:hover {
+            background: rgba(255, 0, 51, 0.3);
+            color: var(--accent-red);
+        }
+
+        .nav-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .nav-item {
+            background: rgba(20, 20, 30, 0.8);
+            border: 1px solid rgba(255, 0, 51, 0.2);
+            border-radius: 40px;
+            padding: 12px 8px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            transition: all 0.25s ease;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .nav-item:hover {
+            color: var(--text-main);
+            background: rgba(255, 0, 51, 0.15);
+            border-color: rgba(255, 0, 51, 0.4);
+        }
+
+        .nav-item.active {
+            background: var(--accent-red);
+            color: white;
+            box-shadow: 0 0 15px rgba(255, 0, 51, 0.5);
+            border-color: var(--accent-red);
+        }
+
+        main {
+            max-width: 100%;
+            margin: 20px auto;
+            padding: 0 16px;
+            position: relative;
+            z-index: 1;
+            overflow-x: hidden;
+        }
+
+        .app-panel {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .app-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: -0.3px;
+            color: var(--accent-red);
+            text-shadow: 0 0 5px rgba(255, 0, 51, 0.3);
+        }
+
+        h2::before {
+            content: '';
+            width: 4px;
+            height: 28px;
+            background: var(--accent-red);
+            border-radius: 3px;
+            display: inline-block;
+            box-shadow: 0 0 10px var(--accent-red);
+        }
+
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-financeiro {
+            border-left: 3px solid var(--accent-red);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-red), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.5s ease;
+        }
+
+        .card:hover::before {
+            transform: translateX(100%);
+        }
+
+        .card:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--accent-red);
+            transform: translateY(-2px);
+        }
+
+        .card h3 {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .card .value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--accent-red);
+            text-shadow: 0 0 8px rgba(255, 0, 51, 0.3);
+        }
+
+        .card .value-small {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        .chart-container {
+            margin-top: 20px;
+            padding: 20px;
+        }
+
+        .bar-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .bar-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .bar-label {
+            width: 70px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .bar-wrapper {
+            flex: 1;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 18px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .bar-wrapper:hover {
+            transform: scaleY(1.05);
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-red), var(--accent-red-dark));
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 12px;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: bold;
+            transition: width 0.5s ease;
+            min-width: 40px;
+        }
+
+        .bar-value {
+            width: 70px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: var(--success);
+            text-align: right;
+        }
+
+        .chart-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 10px 16px;
+            border-radius: 12px;
+            text-align: center;
+            flex: 1;
+        }
+
+        .stat-box .stat-label {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+        }
+
+        .stat-box .stat-number {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--accent-red);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            gap: 5px;
+        }
+
+        .status-pago { background: rgba(0, 255, 136, 0.15); color: #00ff88; border: 1px solid rgba(0, 255, 136, 0.3); }
+        .status-pendente { background: rgba(255, 170, 0, 0.15); color: #ffaa00; border: 1px solid rgba(255, 170, 0, 0.3); }
+        .status-atrasado { background: rgba(255, 0, 51, 0.15); color: #ff3355; border: 1px solid rgba(255, 0, 51, 0.3); }
+
+        .bjj-belt {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        
+        .belt-branca { background: #e2e8f0; color: #0f172a; }
+        .belt-cinza-branco { background: linear-gradient(135deg, #94a3b8 50%, #e2e8f0 50%); color: #0f172a; }
+        .belt-cinza { background: #64748b; color: white; }
+        .belt-cinza-preto { background: linear-gradient(135deg, #64748b 50%, #0f172a 50%); color: white; }
+        .belt-amarela-branco { background: linear-gradient(135deg, #facc15 50%, #e2e8f0 50%); color: #0f172a; }
+        .belt-amarela { background: #facc15; color: #0f172a; }
+        .belt-amarela-preto { background: linear-gradient(135deg, #facc15 50%, #0f172a 50%); color: #0f172a; }
+        .belt-laranja-branco { background: linear-gradient(135deg, #fb923c 50%, #e2e8f0 50%); color: #0f172a; }
+        .belt-laranja { background: #fb923c; color: #0f172a; }
+        .belt-laranja-preto { background: linear-gradient(135deg, #fb923c 50%, #0f172a 50%); color: white; }
+        .belt-verde-branco { background: linear-gradient(135deg, #22c55e 50%, #e2e8f0 50%); color: #0f172a; }
+        .belt-verde { background: #22c55e; color: white; }
+        .belt-verde-preto { background: linear-gradient(135deg, #22c55e 50%, #0f172a 50%); color: white; }
+        .belt-azul { background: #3b82f6; color: white; }
+        .belt-roxa { background: #a855f7; color: white; }
+        .belt-marrom { background: #78350f; color: #fcd34d; }
+        .belt-preta { background: #1e1e2a; color: var(--accent-red); border: 1px solid var(--accent-red); }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--accent-red);
+        }
+
+        input, select, textarea {
+            background: var(--bg-input);
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px;
+            padding: 10px 14px;
+            color: var(--text-main);
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent-red);
+            box-shadow: 0 0 0 3px var(--accent-red-glow);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--accent-red), var(--accent-red-dark));
+            border: none;
+            border-radius: 40px;
+            padding: 12px 28px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: white;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.25s ease;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(255, 0, 51, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(255, 0, 51, 0.5);
+        }
+
+        .btn-small {
+            padding: 5px 12px;
+            font-size: 0.65rem;
+            border-radius: 25px;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid var(--border-color);
+            color: var(--text-muted);
+            box-shadow: none;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--accent-red);
+            color: var(--accent-red);
+        }
+
+        .table-wrapper {
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            overflow-x: auto;
+            overflow-y: visible;
+            -webkit-overflow-scrolling: touch;
+            max-width: 100%;
+        }
+
+        table {
+            width: 100%;
+            min-width: 700px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.8rem;
+        }
+
+        th {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--accent-red);
+            background: rgba(0, 0, 0, 0.4);
+            font-weight: 700;
+        }
+
+        tr:hover {
+            background: rgba(255, 0, 51, 0.05);
+        }
+
+        .debt-pendente { color: #ffaa00; }
+        .debt-atrasado { color: #ff3355; font-weight: bold; }
+
+        .chamada-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .chamada-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 14px 18px;
+            transition: all 0.2s ease;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .chamada-item:hover {
+            border-color: var(--accent-red);
+        }
+
+        .chamada-item.birthday-item {
+            border: 2px solid var(--accent-red);
+            background: rgba(255, 0, 51, 0.1);
+        }
+
+        .btn-presenca {
+            background: var(--bg-input);
+            border: 1.5px solid var(--border-color);
+            border-radius: 30px;
+            padding: 6px 18px;
+            font-weight: 700;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.2s ease;
+            font-size: 0.75rem;
+        }
+
+        .btn-presenca.presente {
+            background: var(--success);
+            color: #08080a;
+            border-color: var(--success);
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 8, 10, 0.98);
+            backdrop-filter: blur(12px);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-card {
+            background: var(--bg-card);
+            border: 2px solid var(--accent-red);
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            padding: 24px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .whatsapp-btn {
+            background: #25D366;
+            color: #08080a;
+            border: none;
+            font-weight: 700;
+        }
+
+        .whatsapp-cobranca {
+            background: var(--danger);
+            color: white;
+            border: none;
+            font-weight: 700;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+        }
+
+        .aniversario-destaque {
+            background: rgba(255, 0, 51, 0.12);
+            border-left: 3px solid var(--accent-red);
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+
+        .birthday-badge {
+            background: var(--accent-red);
+            color: white;
+            font-size: 0.6rem;
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+
+        .whatsapp-birthday {
+            background: linear-gradient(135deg, #ffaa00, #ff7700);
+            color: white;
+            border: none;
+            font-weight: 700;
+        }
+
+        .whatsapp-birthday:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+        }
+
+        tr.birthday-row {
+            background: rgba(255, 0, 51, 0.1) !important;
+        }
+
+        .alert-urgent {
+            background: rgba(255, 0, 51, 0.2);
+            border: 1px solid var(--accent-red);
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 0, 51, 0.4); }
+            50% { box-shadow: 0 0 0 6px rgba(255, 0, 51, 0); }
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-deep-black);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-red);
+            border-radius: 10px;
+        }
+
+        @media (max-width: 480px) {
+            .nav-item { font-size: 0.7rem; padding: 10px 6px; }
+            .logo-text { font-size: 1rem; }
+            .card .value { font-size: 1.8rem; }
+            th, td { padding: 8px 10px; font-size: 0.7rem; }
+            .bar-label { width: 55px; font-size: 0.6rem; }
+            .bar-value { width: 55px; font-size: 0.6rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-container">
+        <div class="logo-area">
+            <div class="logo">
+                <div class="logo-icon">🥋</div>
+                <span class="logo-text">TATAME CONTROL</span>
+                <span class="logo-pro">PRO</span>
+            </div>
+            <div class="dashboard-link" data-tab="dashboard">📊 Dashboard</div>
+        </div>
+        
+        <div class="nav-grid">
+            <div class="nav-item" data-tab="chamada">Chamada</div>
+            <div class="nav-item" data-tab="cadastro">Matrícula</div>
+            <div class="nav-item" data-tab="alunos">Atletas</div>
+            <div class="nav-item" data-tab="relatorios">Relatórios</div>
+        </div>
+    </div>
+</header>
+
+<main>
+    <div id="dashboard" class="app-panel">
+        <h2>Visão Geral</h2>
+        
+        <div id="alertaUrgente"></div>
+        
+        <div class="grid-cards">
+            <div class="card"><h3>🎂 Aniversários Hoje</h3><div class="value" id="totalAniversarios">0</div></div>
+            <div class="card"><h3>⚠️ Inadimplentes</h3><div class="value" id="totalAtrasados">0</div></div>
+            <div class="card"><h3>⭐ Prontos para Graduar</h3><div class="value" id="totalGraduacao">0</div></div>
+            <div class="card"><h3>👥 Total Atletas</h3><div class="value" id="totalAlunos">0</div></div>
+        </div>
+
+        <div class="grid-cards">
+            <div class="card card-financeiro">
+                <h3>💰 TOTAL RECEBIDO (MÊS ATUAL)</h3>
+                <div class="value" id="totalRecebido">R$ 0,00</div>
+                <div class="value-small">✅ Alunos em dia: <span id="qtdePagos">0</span></div>
+            </div>
+            <div class="card card-financeiro receber">
+                <h3>⏳ TOTAL A RECEBER</h3>
+                <div class="value" id="totalAReceber">R$ 0,00</div>
+                <div class="value-small">⚠️ Pendentes: <span id="qtdePendentes">0</span> | 🔴 Atrasados: <span id="qtdeAtrasados">0</span></div>
+            </div>
+        </div>
+
+        <div class="grid-cards">
+            <div class="card">
+                <h3>🎯 FATURAMENTO POTENCIAL MENSAL</h3>
+                <div class="value" id="totalPotencial">R$ 0,00</div>
+                <div class="value-small">📊 Se todos estivessem em dia</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>🎂 Aniversariantes do Dia</h3>
+            <div id="listaAniversarios"></div>
+        </div>
+        <div class="card" style="margin-top: 16px;">
+            <h3>🏆 Distribuição de Faixas</h3>
+            <div id="distribuicaoFaixas"></div>
+        </div>
+    </div>
+
+    <div id="chamada" class="app-panel">
+        <h2>📋 Chamada do Dia</h2>
+        <div class="chamada-list" id="chamadaList"></div>
+    </div>
+
+    <div id="cadastro" class="app-panel">
+        <h2>✍️ Nova Matrícula</h2>
+        <div class="card">
+            <div class="form-grid">
+                <div class="form-group"><label>Nome Completo *</label><input type="text" id="nome" placeholder="Ex: João Silva"></div>
+                <div class="form-group"><label>Data Nascimento *</label><input type="date" id="nascimento"></div>
+                <div class="form-group"><label>WhatsApp *</label><input type="tel" id="whatsapp" placeholder="11999999999"></div>
+            </div>
+            <div class="form-grid">
+                <div class="form-group"><label>Faixa *</label><select id="faixa"></select></div>
+                <div class="form-group"><label>Graus (0-4)</label><input type="number" id="graus" min="0" max="4" value="0"></div>
+                <div class="form-group"><label>Mensalidade (R$)</label><input type="number" id="mensalidade" value="190" step="10"></div>
+            </div>
+            <div class="form-grid">
+                <div class="form-group"><label>Dia de Vencimento *</label><select id="diaVencimento"><option value="5">Dia 05</option><option value="10" selected>Dia 10</option><option value="15">Dia 15</option><option value="20">Dia 20</option><option value="25">Dia 25</option></select></div>
+                <div class="form-group"><label>Treinos Realizados</label><input type="number" id="treinos" value="0"></div>
+                <div class="form-group"><label>Status Inicial</label>
+                    <select id="statusInicial">
+                        <option value="pago">✅ Em dia</option>
+                        <option value="pendente">🟡 Pendente (até 30 dias)</option>
+                        <option value="atrasado">🔴 Atrasado (31+ dias)</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn" onclick="cadastrarAluno()">Registrar Atleta</button>
+        </div>
+    </div>
+
+    <div id="alunos" class="app-panel">
+        <h2>📊 Gestão de Membros</h2>
+        <div class="filter-bar">
+            <input type="text" id="buscaAluno" class="search-input" placeholder="Buscar por nome..." onkeyup="renderAlunos()">
+            <select id="filtroStatus" onchange="renderAlunos()">
+                <option value="todos">Todos</option>
+                <option value="pago">✅ Em dia</option>
+                <option value="pendente">🟡 Pendente (até 30 dias)</option>
+                <option value="atrasado">🔴 Atrasado (31+ dias)</option>
+            </select>
+            <button class="btn-outline btn-small" onclick="exportarDados()">📥 Exportar</button>
+            <button class="btn-outline btn-small" onclick="gerarRelatorioMensal()">📈 Relatório</button>
+        </div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr><th>Atleta</th><th>Faixa</th><th>Graus</th><th>Treinos</th><th>Financeiro</th><th>Ações</th></tr>
+                </thead>
+                <tbody id="listaAlunos"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="relatorios" class="app-panel">
+        <h2>Relatórios e Histórico</h2>
+        
+        <div class="card">
+            <h3>📊 FATURAMENTO MENSAL - ÚLTIMOS 6 MESES</h3>
+            <div class="chart-container" id="graficoContainer"></div>
+        </div>
+        
+        <div class="card" style="margin-top: 16px;">
+            <h3>📈 Relatório do Mês Atual</h3>
+            <div id="relatorioMensal"></div>
+        </div>
+        
+        <div class="card" style="margin-top: 16px;">
+            <h3>📜 Histórico de Pagamentos</h3>
+            <div id="historicoPagamentos"></div>
+        </div>
+    </div>
+</main>
+
+<div id="modalEdicao" class="modal"><div class="modal-card"><h3 style="margin-bottom: 20px; color: var(--accent-red);">✏️ Editar Atleta</h3><input type="hidden" id="editId"><div class="form-group"><label>Nome</label><input type="text" id="editNome"></div><div class="form-group"><label>WhatsApp</label><input type="text" id="editWhatsapp"></div><div class="form-group"><label>Faixa</label><select id="editFaixa"></select></div><div class="form-group"><label>Graus</label><input type="number" id="editGraus"></div><div class="form-group"><label>Mensalidade</label><input type="number" id="editMensalidade"></div><div class="form-group"><label>Dia Vencimento</label><select id="editDiaVencimento"><option value="5">Dia 05</option><option value="10">Dia 10</option><option value="15">Dia 15</option><option value="20">Dia 20</option><option value="25">Dia 25</option></select></div><div class="form-group"><label>Treinos</label><input type="number" id="editTreinos"></div><div class="form-group"><label>Status</label><select id="editStatus"><option value="pago">Em dia</option><option value="pendente">Pendente (até 30 dias)</option><option value="atrasado">Atrasado (31+ dias)</option></select></div><div style="display:flex; gap:12px; justify-content:flex-end; margin-top:20px;"><button class="btn-outline btn-small" onclick="fecharModalEdicao()">Cancelar</button><button class="btn btn-small" onclick="salvarEdicao()">Salvar</button></div></div></div>
+
+<script>
+    let students = [];
+    let historicoPagamentos = [];
+    
+    // CONFIGURAÇÕES
+    const PIX_KEY = "126.379.894-24";
+    const PIX_NAME = "Tales Gabriel Santana Pereira";
+    const PROFESSOR_1 = "Tales";
+    const PROFESSOR_2 = "Gabriel";
+    
+    const beltList = ['Branca','Cinza com Branco','Cinza','Cinza com Preto','Amarela com Branco','Amarela','Amarela com Preto','Laranja com Branco','Laranja','Laranja com Preto','Verde com Branco','Verde','Verde com Preto','Azul','Roxa','Marrom','Preta'];
+    
+    const beltClassMap = { 'Branca':'belt-branca','Cinza com Branco':'belt-cinza-branco','Cinza':'belt-cinza','Cinza com Preto':'belt-cinza-preto','Amarela com Branco':'belt-amarela-branco','Amarela':'belt-amarela','Amarela com Preto':'belt-amarela-preto','Laranja com Branco':'belt-laranja-branco','Laranja':'belt-laranja','Laranja com Preto':'belt-laranja-preto','Verde com Branco':'belt-verde-branco','Verde':'belt-verde','Verde com Preto':'belt-verde-preto','Azul':'belt-azul','Roxa':'belt-roxa','Marrom':'belt-marrom','Preta':'belt-preta' };
+    function getBeltClass(faixa) { return beltClassMap[faixa] || 'belt-branca'; }
+    
+    // FUNÇÃO PARA ORDENAR ALUNOS POR NOME (ORDEM ALFABÉTICA)
+    function ordenarAlunosPorNome(alunosArray) {
+        return [...alunosArray].sort((a, b) => {
+            return a.nome.localeCompare(b.nome, 'pt-BR');
+        });
+    }
+    
+    function parseDateLocal(dateStr) {
+        if (!dateStr) return null;
+        const [year, month, day] = dateStr.split('-').map(Number);
+        return new Date(year, month - 1, day);
+    }
+    
+    function formatDateLocal(date) {
+        if (!date) return '';
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+    
+    function gerarProximoVencimento(dia) { 
+        const hoje = new Date();
+        let ano = hoje.getFullYear();
+        let mes = hoje.getMonth();
+        let dataVenc = new Date(ano, mes, parseInt(dia));
+        if (dataVenc < hoje) {
+            dataVenc = new Date(ano, mes + 1, parseInt(dia));
+        }
+        return formatDateLocal(dataVenc);
+    }
+    
+    function calcularDiasAtraso(vencimentoStr) {
+        if (!vencimentoStr) return 0;
+        const hoje = new Date();
+        hoje.setHours(0, 0, 0, 0);
+        const venc = parseDateLocal(vencimentoStr);
+        if (!venc) return 0;
+        venc.setHours(0, 0, 0, 0);
+        if (venc >= hoje) return 0;
+        const diffTime = Math.abs(hoje - venc);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        return diffDays;
+    }
+    
+    function calcularStatusPorDias(diasAtraso) {
+        if (diasAtraso === 0) return 'pago';
+        if (diasAtraso <= 30) return 'pendente';
+        return 'atrasado';
+    }
+    
+    function calcularMesesCompletosAtraso(diasAtraso) {
+        if (diasAtraso <= 30) return 0;
+        return Math.floor(diasAtraso / 30);
+    }
+    
+    function atualizarStatusGlobal() { 
+        let mudou = false; 
+        students.forEach(s => { 
+            const diasAtraso = calcularDiasAtraso(s.vencimento);
+            const novoStatus = calcularStatusPorDias(diasAtraso);
+            if (s.status !== novoStatus) { 
+                s.status = novoStatus; 
+                mudou = true; 
+            } 
+        }); 
+        if (mudou) salvarDados(); 
+    }
+    
+    function ehAniversario(dataNascStr) { 
+        if (!dataNascStr) return false; 
+        const hoje = new Date();
+        const nasc = parseDateLocal(dataNascStr);
+        if (!nasc) return false;
+        return hoje.getDate() === nasc.getDate() && hoje.getMonth() === nasc.getMonth(); 
+    }
+    
+    function formatarDataParaExibir(dataStr) { 
+        if (!dataStr) return '—'; 
+        const data = parseDateLocal(dataStr);
+        if (!data) return '—';
+        return data.toLocaleDateString('pt-BR'); 
+    }
+    
+    function formatarDataCompleta(dataStr) { 
+        if (!dataStr) return '—'; 
+        const data = parseDateLocal(dataStr);
+        if (!data) return '—';
+        return `${data.getDate()}/${data.getMonth()+1}/${data.getFullYear()}`; 
+    }
+    
+    function getStatusText(aluno) {
+        const diasAtraso = calcularDiasAtraso(aluno.vencimento);
+        if (diasAtraso === 0) return { texto: 'EM DIA', classe: 'status-pago' };
+        if (diasAtraso <= 30) {
+            if (diasAtraso === 1) return { texto: `PENDENTE (${diasAtraso} dia)`, classe: 'status-pendente' };
+            return { texto: `PENDENTE (${diasAtraso} dias)`, classe: 'status-pendente' };
+        }
+        const meses = calcularMesesCompletosAtraso(diasAtraso);
+        return { texto: `ATRASADO (${meses} ${meses === 1 ? 'mês' : 'meses'})`, classe: 'status-atrasado' };
+    }
+    
+    function getValorDevido(aluno) {
+        const diasAtraso = calcularDiasAtraso(aluno.vencimento);
+        if (diasAtraso === 0) return null;
+        if (diasAtraso <= 30) {
+            return { valor: aluno.mensalidade, texto: `⚠️ 1 mês pendente (R$ ${aluno.mensalidade.toFixed(2)})`, classe: 'debt-pendente' };
+        }
+        const meses = calcularMesesCompletosAtraso(diasAtraso);
+        const valorTotal = aluno.mensalidade * meses;
+        return { valor: valorTotal, texto: `🔴 Deve ${meses} meses (R$ ${valorTotal.toFixed(2)})`, classe: 'debt-atrasado' };
+    }
+    
+    function registrarPagamento(idAluno, valor, nome) {
+        const agora = new Date();
+        const dataFormatada = `${agora.getDate()}/${agora.getMonth()+1}/${agora.getFullYear()}`;
+        historicoPagamentos.unshift({
+            id: Date.now(),
+            alunoId: idAluno,
+            alunoNome: nome,
+            valor: valor,
+            data: formatDateLocal(agora),
+            dataFormatada: dataFormatada,
+            mes: agora.getMonth(),
+            ano: agora.getFullYear()
+        });
+        if (historicoPagamentos.length > 200) historicoPagamentos.pop();
+        salvarHistorico();
+        renderGraficoFaturamento();
+    }
+    
+    function calcularFinanceiro() {
+        let totalRecebido = 0, totalAReceber = 0, qtdePagos = 0, qtdePendentes = 0, qtdeAtrasados = 0;
+        students.forEach(aluno => {
+            const diasAtraso = calcularDiasAtraso(aluno.vencimento);
+            if (diasAtraso === 0) { totalRecebido += aluno.mensalidade; qtdePagos++; }
+            else if (diasAtraso <= 30) { totalAReceber += aluno.mensalidade; qtdePendentes++; }
+            else { const meses = calcularMesesCompletosAtraso(diasAtraso); totalAReceber += aluno.mensalidade * meses; qtdeAtrasados++; }
+        });
+        return { totalRecebido, totalAReceber, qtdePagos, qtdePendentes, qtdeAtrasados };
+    }
+    
+    function calcularFaturamentoMensal() {
+        const faturamentoPorMes = {};
+        const mesesNomes = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+        
+        const hoje = new Date();
+        const ultimos6Meses = [];
+        for (let i = 5; i >= 0; i--) {
+            const data = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1);
+            const chave = `${data.getFullYear()}-${data.getMonth()}`;
+            const nome = `${mesesNomes[data.getMonth()]}/${data.getFullYear()}`;
+            ultimos6Meses.push({ chave, nome, ano: data.getFullYear(), mes: data.getMonth() });
+        }
+        
+        ultimos6Meses.forEach(m => { faturamentoPorMes[m.chave] = 0; });
+        
+        historicoPagamentos.forEach(pag => {
+            const chave = `${pag.ano}-${pag.mes}`;
+            if (faturamentoPorMes.hasOwnProperty(chave)) {
+                faturamentoPorMes[chave] += pag.valor;
+            }
+        });
+        
+        return ultimos6Meses.map(m => ({
+            nome: m.nome,
+            valor: faturamentoPorMes[m.chave],
+            chave: m.chave
+        }));
+    }
+    
+    function renderGraficoFaturamento() {
+        const dados = calcularFaturamentoMensal();
+        const maxValor = Math.max(...dados.map(d => d.valor), 1);
+        
+        let html = `<div class="bar-chart">`;
+        
+        dados.forEach(dado => {
+            const percentual = (dado.valor / maxValor) * 100;
+            const cor = dado.valor > 0 ? 'var(--accent-red)' : 'rgba(255, 255, 255, 0.1)';
+            html += `
+                <div class="bar-item">
+                    <div class="bar-label">${dado.nome}</div>
+                    <div class="bar-wrapper">
+                        <div class="bar-fill" style="width: ${percentual}%; background: linear-gradient(90deg, ${cor}, ${cor}dd);">
+                            ${dado.valor > 0 ? `R$ ${dado.valor.toFixed(0)}` : ''}
+                        </div>
+                    </div>
+                    <div class="bar-value">R$ ${dado.valor.toFixed(2)}</div>
+                </div>
+            `;
+        });
+        
+        const totalUltimos6Meses = dados.reduce((acc, d) => acc + d.valor, 0);
+        const mediaMensal = totalUltimos6Meses / 6;
+        const melhorMes = [...dados].sort((a, b) => b.valor - a.valor)[0];
+        const piorMes = [...dados].sort((a, b) => a.valor - b.valor)[0];
+        
+        html += `
+            </div>
+            <div class="chart-stats">
+                <div class="stat-box">
+                    <div class="stat-label">📊 Total (6 meses)</div>
+                    <div class="stat-number">R$ ${totalUltimos6Meses.toFixed(2)}</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">📈 Média Mensal</div>
+                    <div class="stat-number">R$ ${mediaMensal.toFixed(2)}</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">🏆 Melhor Mês</div>
+                    <div class="stat-number">${melhorMes.nome}<br>R$ ${melhorMes.valor.toFixed(2)}</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">⚠️ Pior Mês</div>
+                    <div class="stat-number">${piorMes.nome}<br>R$ ${piorMes.valor.toFixed(2)}</div>
+                </div>
+            </div>
+        `;
+        
+        document.getElementById('graficoContainer').innerHTML = html;
+    }
+    
+    // ==================== FUNÇÕES WHATSAPP CORRIGIDAS ====================
+    
+    // Função universal para abrir WhatsApp no Kodular
+    function abrirWhatsApp(numero, mensagem) {
+        const numLimpo = numero.replace(/\D/g, '');
+        if (numLimpo.length < 10) {
+            alert('❌ Número de WhatsApp inválido!');
+            return;
+        }
+        
+        // Codifica a mensagem corretamente
+        const msgCodificada = encodeURIComponent(mensagem);
+        
+        // Cria a URL correta
+        const url = `https://wa.me/55${numLimpo}?text=${msgCodificada}`;
+        
+        // Tenta abrir de diferentes formas para garantir compatibilidade
+        try {
+            const link = document.createElement('a');
+            link.href = url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.click();
+        } catch(e) {
+            window.open(url, '_blank');
+        }
+    }
+    
+    // MENSAGEM DE ANIVERSÁRIO
+    function enviarMensagemAniversario(numero, nome) {
+        const nomeUpper = nome.toUpperCase();
+        const msg = `🎉🥋 FELIZ ANIVERSÁRIO, CAMPEÃO! 🥋🎉
+\n
+Hoje é dia de comemorar mais um ano de vida do nosso aluno ${nomeUpper}! 🎂🔥
+\n
+Que nunca falte saúde, felicidade, força e determinação dentro e fora do tatame.
+Desejamos muitas conquistas, evolução no Jiu-Jitsu e grandes vitórias na vida! 👊
+\n
+Os professores ${PROFESSOR_1} e ${PROFESSOR_2} desejam um excelente aniversário!
+OSS! 🥋❤️`;
+        
+        abrirWhatsApp(numero, msg);
+    }
+    
+    // MENSAGEM DE COBRANÇA PENDENTE (1 a 30 dias)
+    function enviarMensagemPendente(numero, nome, vencimento, mensalidade, dias) {
+        const dataVenc = formatarDataParaExibir(vencimento);
+        const msg = `🟡 MENSALIDADE PENDENTE 🟡
+\n
+🥋 Olá, ${nome}! 😊
+\n
+Identificamos que sua mensalidade acabou de vencer recentemente e ainda está em aberto.
+\n
+📅 Vencimento: ${dataVenc}
+⏱️ Situação: ${dias} dias em aberto
+💰 Valor: R$ ${mensalidade.toFixed(2)}
+\n
+💳 PIX (CPF): ${PIX_KEY}
+👤 ${PIX_NAME}
+\n
+Pedimos, por gentileza, a regularização assim que possível. 🙏
+Assim que efetuar o pagamento, envie o comprovante.
+\n
+OSS! 🥋`;
+        
+        abrirWhatsApp(numero, msg);
+    }
+    
+    // MENSAGEM DE COBRANÇA URGENTE (mais de 30 dias)
+    function enviarMensagemUrgente(numero, nome, vencimento, mensalidade, dias, meses) {
+        const dataVenc = formatarDataParaExibir(vencimento);
+        const valorTotal = mensalidade * meses;
+        const msg = `🔴 COBRANÇA URGENTE — MENSALIDADE EM ATRASO 🔴
+\n
+🥋 Olá, ${nome}.
+\n
+Sua mensalidade encontra-se vencida há vários dias e ainda não foi regularizada.
+\n
+📅 Vencimento: ${dataVenc}
+⚠️ Atraso: ${dias} dias (${meses} meses)
+💰 Valor total devido: R$ ${valorTotal.toFixed(2)}
+\n
+💳 PIX (CPF): ${PIX_KEY}
+👤 ${PIX_NAME}
+\n
+Pedimos a regularização o quanto antes.
+Após o pagamento, envie o comprovante para confirmação. 🙏
+\n
+OSS! 🥋`;
+        
+        abrirWhatsApp(numero, msg);
+    }
+    
+    // Função principal de cobrança (decide qual mensagem enviar)
+    function enviarWhatsAppCobranca(numero, nome, vencimento, mensalidade) {
+        const diasAtraso = calcularDiasAtraso(vencimento);
+        
+        if (diasAtraso > 30) {
+            const meses = calcularMesesCompletosAtraso(diasAtraso);
+            enviarMensagemUrgente(numero, nome, vencimento, mensalidade, diasAtraso, meses);
+        } else if (diasAtraso > 0) {
+            enviarMensagemPendente(numero, nome, vencimento, mensalidade, diasAtraso);
+        } else {
+            alert(`✅ ${nome} está em dia! Não precisa enviar cobrança.`);
+        }
+    }
+    
+    function carregarDados() {
+        let dados = localStorage.getItem('tatame_pro_v4');
+        let hist = localStorage.getItem('tatame_historico');
+        if(dados) { 
+            students = JSON.parse(dados);
+            students = ordenarAlunosPorNome(students);
+            atualizarStatusGlobal(); 
+        }
+        else {
+            const hoje = new Date();
+            const dataAniversarioHoje = new Date(hoje.getFullYear() - 25, hoje.getMonth(), hoje.getDate());
+            let vencPago = gerarProximoVencimento(10);
+            let dataPendente = new Date(); dataPendente.setDate(dataPendente.getDate() - 5); dataPendente.setDate(10);
+            let dataAtrasado = new Date(); dataAtrasado.setDate(dataAtrasado.getDate() - 45); dataAtrasado.setDate(15);
+            students = [
+                { id:1001, nome:"Ana Paula Souza", nascimento:"1995-03-15", whatsapp:"11999999999", faixa:"Azul", graus:2, mensalidade:190, diaVencimento:10, vencimento:vencPago, treinos:48, status:"pago" },
+                { id:1002, nome:"Carlos Eduardo Lima", nascimento:"1988-08-20", whatsapp:"11988888888", faixa:"Preta", graus:1, mensalidade:220, diaVencimento:10, vencimento:formatDateLocal(dataPendente), treinos:67, status:"pendente" },
+                { id:1003, nome:"Antônio Silva", nascimento:formatDateLocal(dataAniversarioHoje), whatsapp:"11977777777", faixa:"Roxa", graus:3, mensalidade:250, diaVencimento:15, vencimento:formatDateLocal(dataAtrasado), treinos:53, status:"atrasado" },
+                { id:1004, nome:"Bruno Ferreira", nascimento:"2000-11-10", whatsapp:"11966666666", faixa:"Verde", graus:2, mensalidade:190, diaVencimento:10, vencimento:vencPago, treinos:32, status:"pago" },
+                { id:1005, nome:"Daniel Oliveira", nascimento:"1992-07-25", whatsapp:"11955555555", faixa:"Azul", graus:1, mensalidade:190, diaVencimento:10, vencimento:vencPago, treinos:28, status:"pago" }
+            ];
+            students = ordenarAlunosPorNome(students);
+            
+            const exemploPagamentos = [];
+            const mesesExemplo = [0,1,2,3,4,5];
+            mesesExemplo.forEach(m => {
+                const data = new Date();
+                data.setMonth(data.getMonth() - m);
+                exemploPagamentos.push({
+                    id: Date.now() + m,
+                    alunoId: 1001,
+                    alunoNome: "Aluno Exemplo",
+                    valor: 190 + (m * 30),
+                    data: formatDateLocal(data),
+                    dataFormatada: `${data.getDate()}/${data.getMonth()+1}/${data.getFullYear()}`,
+                    mes: data.getMonth(),
+                    ano: data.getFullYear()
+                });
+            });
+            historicoPagamentos = exemploPagamentos;
+            salvarHistorico();
+            salvarDados();
+        }
+        if(hist) historicoPagamentos = JSON.parse(hist);
+        salvarHistorico();
+        renderGraficoFaturamento();
+    }
+    
+    function salvarDados() { 
+        localStorage.setItem('tatame_pro_v4', JSON.stringify(students)); 
+    }
+    
+    function salvarHistorico() { 
+        localStorage.setItem('tatame_historico', JSON.stringify(historicoPagamentos)); 
+    }
+    
+    function exportarDados() {
+        const dadosExport = { alunos: students, historico: historicoPagamentos, dataExportacao: formatDateLocal(new Date()) };
+        const dataStr = JSON.stringify(dadosExport, null, 2);
+        const dataBlob = new Blob([dataStr], {type: 'application/json'});
+        const url = URL.createObjectURL(dataBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `tatame_backup_${formatDateLocal(new Date())}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        alert('✅ Backup exportado!');
+    }
+    
+    function gerarRelatorioMensal() {
+        const hoje = new Date();
+        const mesAtual = hoje.toLocaleString('pt-BR', { month: 'long', year: 'numeric' });
+        const fin = calcularFinanceiro();
+        const totalAlunos = students.length;
+        const percPagos = totalAlunos > 0 ? ((fin.qtdePagos / totalAlunos) * 100).toFixed(1) : 0;
+        document.getElementById('relatorioMensal').innerHTML = `
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px;">
+                <div style="background: rgba(0,255,136,0.1); padding: 12px; border-radius: 10px;"><div style="font-size:0.65rem;">📅 Mês</div><div style="font-size:1rem; font-weight:bold;">${mesAtual}</div></div>
+                <div style="background: rgba(0,255,136,0.1); padding: 12px; border-radius: 10px;"><div style="font-size:0.65rem;">💰 Recebido</div><div style="font-size:1rem; font-weight:bold; color:#00ff88;">R$ ${fin.totalRecebido.toFixed(2)}</div></div>
+                <div style="background: rgba(255,170,0,0.1); padding: 12px; border-radius: 10px;"><div style="font-size:0.65rem;">⏳ A Receber</div><div style="font-size:1rem; font-weight:bold; color:#ffaa00;">R$ ${fin.totalAReceber.toFixed(2)}</div></div>
+                <div style="background: rgba(255,0,51,0.1); padding: 12px; border-radius: 10px;"><div style="font-size:0.65rem;">📊 % Adimplência</div><div style="font-size:1rem; font-weight:bold;">${percPagos}%</div></div>
+            </div>
+            <div style="margin-top:12px; padding:10px; background:rgba(255,255,255,0.05); border-radius:10px;">
+                <div>✅ Pagaram: ${fin.qtdePagos}</div><div>🟡 Pendentes: ${fin.qtdePendentes}</div><div>🔴 Atrasados: ${fin.qtdeAtrasados}</div>
+            </div>
+        `;
+        const histDiv = document.getElementById('historicoPagamentos');
+        if(historicoPagamentos.length === 0) histDiv.innerHTML = '<div class="empty-state">Nenhum pagamento registrado</div>';
+        else histDiv.innerHTML = `<div style="max-height:250px; overflow-y:auto;">${historicoPagamentos.slice(0,20).map(h => `<div style="display:flex; justify-content:space-between; padding:10px; border-bottom:1px solid var(--border-color);"><div><strong>${h.alunoNome}</strong></div><div>💰 R$ ${h.valor.toFixed(2)}</div><div style="color:var(--text-muted);">📅 ${h.dataFormatada}</div></div>`).join('')}</div>`;
+    }
+    
+    function verificarAlertas() {
+        const atrasadosGraves = students.filter(s => calcularDiasAtraso(s.vencimento) >= 60);
+        if(atrasadosGraves.length > 0) {
+            document.getElementById('alertaUrgente').innerHTML = `<div class="alert-urgent"><div class="icon">🚨</div><div class="text"><strong>${atrasadosGraves.length} aluno(s) com 60+ dias de atraso!</strong><br>${atrasadosGraves.map(a => `${a.nome} (${calcularDiasAtraso(a.vencimento)} dias)`).join(', ')}</div><button class="btn-small btn-report" onclick="document.querySelector('.nav-item[data-tab=\\'alunos\\']').click();">Ver</button></div>`;
+        } else document.getElementById('alertaUrgente').innerHTML = '';
+    }
+    
+    function renderDashboard() {
+        atualizarStatusGlobal();
+        students = ordenarAlunosPorNome(students);
+        
+        let total = students.length;
+        let atrasados = students.filter(s => calcularDiasAtraso(s.vencimento) >= 31).length;
+        let aniversariantes = students.filter(s => ehAniversario(s.nascimento));
+        let prontos = students.filter(s => (s.treinos||0) >= 50).length;
+        
+        document.getElementById('totalAlunos').innerHTML = total;
+        document.getElementById('totalAtrasados').innerHTML = atrasados;
+        document.getElementById('totalAniversarios').innerHTML = aniversariantes.length;
+        document.getElementById('totalGraduacao').innerHTML = prontos;
+        
+        const fin = calcularFinanceiro();
+        document.getElementById('totalRecebido').innerHTML = `R$ ${fin.totalRecebido.toFixed(2)}`;
+        document.getElementById('totalAReceber').innerHTML = `R$ ${fin.totalAReceber.toFixed(2)}`;
+        document.getElementById('qtdePagos').innerHTML = fin.qtdePagos;
+        document.getElementById('qtdePendentes').innerHTML = fin.qtdePendentes;
+        document.getElementById('qtdeAtrasados').innerHTML = fin.qtdeAtrasados;
+        
+        let totalPotencial = students.reduce((acc, s) => acc + s.mensalidade, 0);
+        document.getElementById('totalPotencial').innerHTML = `R$ ${totalPotencial.toFixed(2)}`;
+        
+        // Aniversariantes já estão ordenados por nome
+        let aniversariantesOrdenados = ordenarAlunosPorNome(aniversariantes);
+        let anivDiv = document.getElementById('listaAniversarios');
+        if(aniversariantesOrdenados.length === 0) anivDiv.innerHTML = '<div class="empty-state">🎉 Nenhum aniversariante hoje</div>';
+        else anivDiv.innerHTML = aniversariantesOrdenados.map(a => `<div class="aniversario-destaque"><div>🎂🎊🥳</div><div><strong>${a.nome}</strong> <span class="birthday-badge">HOJE É SEU DIA!</span></div><div>📅 ${formatarDataCompleta(a.nascimento)}</div><button class="btn-small whatsapp-birthday" onclick="enviarMensagemAniversario('${a.whatsapp}','${a.nome.replace(/'/g,"\\'")}')">🎁 Enviar Parabéns</button></div>`).join('');
+        
+        let faixas={}; students.forEach(s=>faixas[s.faixa]=(faixas[s.faixa]||0)+1);
+        let distDiv=document.getElementById('distribuicaoFaixas');
+        distDiv.innerHTML = total ? Object.keys(faixas).sort().map(f=>`<div style="display:inline-flex;align-items:center;gap:8px;margin:5px;padding:4px 10px;background:rgba(255,255,255,0.03);border-radius:30px;"><span class="bjj-belt ${getBeltClass(f)}">${f}</span> <strong style="color:var(--accent-red);">${faixas[f]}</strong></div>`).join('') : '<div class="empty-state">Nenhum aluno</div>';
+        
+        verificarAlertas();
+        renderGraficoFaturamento();
+    }
+    
+    function renderAlunos() {
+        let busca = (document.getElementById('buscaAluno')?.value || '').toLowerCase();
+        let filtro = document.getElementById('filtroStatus')?.value || 'todos';
+        let filtrados = students.filter(s => s.nome.toLowerCase().includes(busca));
+        
+        if(filtro !== 'todos') {
+            if(filtro === 'pendente') filtrados = filtrados.filter(s => { const d = calcularDiasAtraso(s.vencimento); return d >= 1 && d <= 30; });
+            else if(filtro === 'atrasado') filtrados = filtrados.filter(s => calcularDiasAtraso(s.vencimento) >= 31);
+            else filtrados = filtrados.filter(s => s.status === filtro);
+        }
+        
+        // ORDENAR POR NOME (ORDEM ALFABÉTICA)
+        filtrados = ordenarAlunosPorNome(filtrados);
+        
+        let tbody = document.getElementById('listaAlunos');
+        if(!filtrados.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;">Nenhum atleta encontrado</span><tr></tr>'; return; }
+        
+        tbody.innerHTML = filtrados.map(aluno => {
+            let isAniversario = ehAniversario(aluno.nascimento);
+            const statusInfo = getStatusText(aluno);
+            const valorDevido = getValorDevido(aluno);
+            const diasAtraso = calcularDiasAtraso(aluno.vencimento);
+            
+            let botaoWhatsApp;
+            if (diasAtraso >= 1) {
+                botaoWhatsApp = `<button class="whatsapp-cobranca btn-small" onclick="enviarWhatsAppCobranca('${aluno.whatsapp}','${aluno.nome.replace(/'/g,"\\'")}','${aluno.vencimento}',${aluno.mensalidade})">💰 Cobrar</button>`;
+            } else {
+                botaoWhatsApp = `<button class="whatsapp-btn btn-small" onclick="alert('✅ ${aluno.nome} está em dia!')">✅ Em dia</button>`;
+            }
+            
+            let valorHtml = valorDevido ? `<br><small class="${valorDevido.classe}">${valorDevido.texto}</small>` : '';
+            
+            return `<tr class="${isAniversario ? 'birthday-row' : ''}">
+                <td><strong>${aluno.nome}</strong> ${isAniversario ? '🎂 <span style="background:#ff0033; padding:2px 6px; border-radius:20px; font-size:0.6rem;">ANIVERSÁRIO</span>' : ''}<br><small>📅 ${formatarDataCompleta(aluno.nascimento)}</small></td>
+                <td><span class="bjj-belt ${getBeltClass(aluno.faixa)}">${aluno.faixa}</span></td>
+                <td>${aluno.graus||0}°</span></td>
+                <td>${aluno.treinos||0}</span></span></td>
+                <td><span class="badge ${statusInfo.classe}">${statusInfo.texto}</span><br>💰 R$ ${aluno.mensalidade}<br><small>📆 Vence dia ${aluno.diaVencimento}</small>${valorHtml}</span></td>
+                <td><div class="action-buttons">
+                    <button class="btn-outline btn-small" onclick="editarAluno(${aluno.id})">✏️</button>
+                    <button class="btn-outline btn-small" onclick="togglePagamento(${aluno.id})">💰</button>
+                    ${botaoWhatsApp}
+                    <button class="btn-outline btn-small" style="border-color:#ff0033;color:#ff0033;" onclick="excluirAluno(${aluno.id})">🗑️</button>
+                </div></span>
+            </tr>`;
+        }).join('');
+    }
+    
+    function togglePagamento(id) { 
+        let aluno = students.find(a=>a.id===id); 
+        if(aluno) { 
+            const diasAtuais = calcularDiasAtraso(aluno.vencimento);
+            if(diasAtuais === 0) { 
+                let dataVenc = new Date(); dataVenc.setDate(dataVenc.getDate() - 1); dataVenc.setDate(aluno.diaVencimento);
+                aluno.vencimento = formatDateLocal(dataVenc);
+                alert(`⚠️ ${aluno.nome} - Marcado como PENDENTE (1 dia de atraso)`); 
+            } else { 
+                registrarPagamento(aluno.id, aluno.mensalidade, aluno.nome);
+                aluno.vencimento = gerarProximoVencimento(aluno.diaVencimento); 
+                alert(`✅ ${aluno.nome} - PAGO! Registrado no histórico.`); 
+            } 
+            salvarDados(); 
+            students = ordenarAlunosPorNome(students);
+            renderDashboard(); 
+            renderAlunos(); 
+            renderChamada(); 
+        } 
+    }
+    
+    function excluirAluno(id) { 
+        if(confirm('Tem certeza que deseja excluir este aluno permanentemente?')) { 
+            students = students.filter(a=>a.id!==id); 
+            students = ordenarAlunosPorNome(students);
+            salvarDados(); 
+            renderDashboard(); 
+            renderAlunos(); 
+            renderChamada(); 
+            alert('Aluno removido!'); 
+        } 
+    }
+    
+    function renderChamada() { 
+        let container = document.getElementById('chamadaList'); 
+        if(!students.length) { container.innerHTML='<div class="empty-state">Nenhum aluno cadastrado</div>'; return; } 
+        
+        // Ordenar alunos por nome para a chamada também
+        let alunosOrdenados = ordenarAlunosPorNome(students);
+        let hojeKey = formatDateLocal(new Date());
+        
+        container.innerHTML = alunosOrdenados.map(aluno => {
+            let presente = localStorage.getItem(`presenca_${aluno.id}_${hojeKey}`) === 'true';
+            let isAniversario = ehAniversario(aluno.nascimento);
+            const statusInfo = getStatusText(aluno);
+            let icon = statusInfo.texto.includes('EM DIA') ? '✅' : (statusInfo.texto.includes('PENDENTE') ? '🟡' : '🔴');
+            return `<div class="chamada-item ${isAniversario ? 'birthday-item' : ''}">
+                <div>
+                    <span class="bjj-belt ${getBeltClass(aluno.faixa)}">${aluno.faixa}</span> 
+                    <strong>${aluno.nome}</strong> ${isAniversario ? '🎂' : ''}
+                    <br><small>🎯 Treinos: ${aluno.treinos||0} | 📅 Nasc: ${formatarDataCompleta(aluno.nascimento)}</small>
+                    <br><small>${icon} ${statusInfo.texto}</small>
+                </div>
+                <button class="btn-presenca ${presente?'presente':''}" onclick="marcarPresenca(${aluno.id})">${presente?'✅ Presente':'➕ Marcar'}</button>
+            </div>`;
+        }).join('');
+    }
+    
+    function marcarPresenca(id) { 
+        let hojeKey = formatDateLocal(new Date()); 
+        let key = `presenca_${id}_${hojeKey}`; 
+        let aluno = students.find(a=>a.id===id); 
+        if(localStorage.getItem(key)==='true') { 
+            localStorage.removeItem(key); 
+            if(aluno && aluno.treinos>0) aluno.treinos--; 
+            salvarDados(); 
+            alert(`❌ Presença de ${aluno.nome} removida!`); 
+        } else { 
+            localStorage.setItem(key,'true'); 
+            if(aluno) aluno.treinos = (aluno.treinos||0)+1; 
+            salvarDados(); 
+            alert(`✅ Presença de ${aluno.nome} registrada! +1 treino!`); 
+            if(ehAniversario(aluno.nascimento)) alert(`🎂 FELIZ ANIVERSÁRIO, ${aluno.nome}! 🎂`); 
+        } 
+        renderDashboard(); 
+        renderAlunos(); 
+        renderChamada(); 
+    }
+    
+    function cadastrarAluno() { 
+        let nome = document.getElementById('nome').value.trim(); 
+        let nasc = document.getElementById('nascimento').value; 
+        let whats = document.getElementById('whatsapp').value.trim();
+        let faixa = document.getElementById('faixa').value; 
+        let graus = parseInt(document.getElementById('graus').value)||0; 
+        let mensalidade = parseFloat(document.getElementById('mensalidade').value)||190;
+        let diaVenc = parseInt(document.getElementById('diaVencimento').value); 
+        let treinos = parseInt(document.getElementById('treinos').value)||0; 
+        let statusInicial = document.getElementById('statusInicial').value;
+        
+        if(!nome||!nasc||!whats) { alert('Preencha todos os campos obrigatórios!'); return; }
+        let vencimento;
+        if(statusInicial === 'pago') vencimento = gerarProximoVencimento(diaVenc);
+        else if(statusInicial === 'pendente') { let dataVenc = new Date(); dataVenc.setDate(dataVenc.getDate() - 5); dataVenc.setDate(diaVenc); vencimento = formatDateLocal(dataVenc); }
+        else { let dataVenc = new Date(); dataVenc.setDate(dataVenc.getDate() - 45); dataVenc.setDate(diaVenc); vencimento = formatDateLocal(dataVenc); }
+        
+        let novoId = Date.now();
+        students.push({ id:novoId, nome, nascimento:nasc, whatsapp:whats, faixa, graus, mensalidade, diaVencimento:diaVenc, vencimento, treinos, status:statusInicial });
+        students = ordenarAlunosPorNome(students);
+        salvarDados();
+        
+        document.getElementById('nome').value=''; 
+        document.getElementById('nascimento').value=''; 
+        document.getElementById('whatsapp').value=''; 
+        document.getElementById('treinos').value='0';
+        
+        alert(`✅ ${nome} matriculado com sucesso!`);
+        renderDashboard(); 
+        renderAlunos(); 
+        renderChamada();
+        document.querySelector('.nav-item[data-tab="alunos"]').click();
+    }
+    
+    function editarAluno(id) { 
+        let a = students.find(s=>s.id===id); if(!a) return;
+        document.getElementById('editId').value=a.id; 
+        document.getElementById('editNome').value=a.nome; 
+        document.getElementById('editWhatsapp').value=a.whatsapp;
+        document.getElementById('editGraus').value=a.graus; 
+        document.getElementById('editMensalidade').value=a.mensalidade; 
+        document.getElementById('editTreinos').value=a.treinos;
+        
+        const dias = calcularDiasAtraso(a.vencimento);
+        let statusAtual = 'pago'; 
+        if(dias>=1 && dias<=30) statusAtual='pendente'; 
+        else if(dias>=31) statusAtual='atrasado';
+        document.getElementById('editStatus').value = statusAtual;
+        document.getElementById('editDiaVencimento').value = a.diaVencimento;
+        
+        let select = document.getElementById('editFaixa'); 
+        select.innerHTML='';
+        beltList.forEach(f=>{ 
+            let opt=document.createElement('option'); 
+            opt.value=f; 
+            opt.textContent=f; 
+            if(f===a.faixa) opt.selected=true; 
+            select.appendChild(opt); 
+        });
+        document.getElementById('modalEdicao').style.display='flex';
+    }
+    
+    function fecharModalEdicao() { document.getElementById('modalEdicao').style.display='none'; }
+    
+    function salvarEdicao() { 
+        let id = parseInt(document.getElementById('editId').value); 
+        let idx = students.findIndex(a=>a.id===id);
+        if(idx !== -1){
+            students[idx].nome = document.getElementById('editNome').value; 
+            students[idx].whatsapp = document.getElementById('editWhatsapp').value;
+            students[idx].faixa = document.getElementById('editFaixa').value; 
+            students[idx].graus = parseInt(document.getElementById('editGraus').value)||0;
+            students[idx].mensalidade = parseFloat(document.getElementById('editMensalidade').value)||0; 
+            students[idx].diaVencimento = parseInt(document.getElementById('editDiaVencimento').value);
+            students[idx].treinos = parseInt(document.getElementById('editTreinos').value)||0;
+            
+            let novoStatus = document.getElementById('editStatus').value;
+            if(novoStatus === 'pago') students[idx].vencimento = gerarProximoVencimento(students[idx].diaVencimento);
+            else if(novoStatus === 'pendente') { let data = new Date(); data.setDate(data.getDate() - 5); data.setDate(students[idx].diaVencimento); students[idx].vencimento = formatDateLocal(data); }
+            else { let data = new Date(); data.setDate(data.getDate() - 45); data.setDate(students[idx].diaVencimento); students[idx].vencimento = formatDateLocal(data); }
+            
+            students = ordenarAlunosPorNome(students);
+            salvarDados(); 
+            fecharModalEdicao(); 
+            renderDashboard(); 
+            renderAlunos(); 
+            renderChamada(); 
+            alert('✅ Dados atualizados!');
+        }
+    }
+    
+    document.querySelectorAll('.nav-item, .dashboard-link').forEach(el => {
+        el.addEventListener('click', () => {
+            const tab = el.getAttribute('data-tab');
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            if (el.classList.contains('nav-item')) el.classList.add('active');
+            document.querySelectorAll('.app-panel').forEach(panel => panel.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+            if(tab === 'relatorios') { gerarRelatorioMensal(); renderGraficoFaturamento(); }
+            renderDashboard(); 
+            renderAlunos(); 
+            renderChamada();
+        });
+    });
+    
+    function initFaixaSelect() { 
+        let sel = document.getElementById('faixa'); 
+        sel.innerHTML = '';
+        beltList.forEach(f=>{ 
+            let opt = document.createElement('option'); 
+            opt.value = f; 
+            opt.textContent = f; 
+            sel.appendChild(opt); 
+        });
+    }
+    
+    initFaixaSelect(); 
+    carregarDados(); 
+    renderDashboard(); 
+    renderAlunos(); 
+    renderChamada();
+</script>
+</body>
+</html>
